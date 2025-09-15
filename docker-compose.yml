@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16
+    container_name: media-db
+    environment:
+      POSTGRES_DB: media
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d media"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: media-app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/media
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      # Your app properties (match what your code reads)
+      APP_FFMPEG_BINARY: /usr/bin/ffmpeg
+      APP_FFPROBE_BINARY: /usr/bin/ffprobe
+      APP_LIBRARYDIR: /media                   # where your movies are mounted
+      APP_HLSOUTPUTDIR: /hls-out               # where HLS is written
+      # Optional:
+      # SPRING_PROFILES_ACTIVE: prod
+    volumes:
+      # Host movie library -> container /media
+      # Windows example (Docker Desktop): change the left side to your path
+      - type: bind
+        source: ${MOVIES_DIR}:/app/movies
+        target: /media
+      # Host HLS output -> container /hls-out
+      - type: bind
+        source: ${HLS_OUT_DIR}:/app/hls-out
+        target: /hls-out
+
+volumes:
+  dbdata:
