@@ -20,7 +20,9 @@ import lombok.RequiredArgsConstructor;
 
 @Service @RequiredArgsConstructor
 public class LibraryScanner {
-  private final MediaRepository mediaRepo; private final MovieRepository movieRepo; private final FfprobeAdapter ffprobe;
+  
+  private final MediaRepository mediaRepo; private final MovieRepository movieRepo; 
+  private final FfprobeAdapter ffprobe;
 
   @Value("${app.libraryDir}") String libraryDir;
 
